@@ -409,9 +409,6 @@ class tqdm(Comparable):
         """
         Formats a number of seconds as a clock time, [H:]MM:SS
 
-        For durations under 60 seconds, sub-second precision is shown
-        as MM:SS.ff for more accurate timing in benchmarks.
-
         Parameters
         ----------
         t  : int or float
@@ -420,20 +417,14 @@ class tqdm(Comparable):
         Returns
         -------
         out  : str
-            [H:]MM:SS or MM:SS.ff (when under 60s)
+            [H:]MM:SS
         """
         sign = '-' if t < 0 else ''
         abs_t = abs(t)
         mins, s = divmod(int(abs_t), 60)
         h, m = divmod(mins, 60)
-        if h:
-            return f'{sign}{h:d}:{m:02d}:{s:02d}'
-        if m == 0:
-            # Sub-second precision for durations under 60 seconds
-            s_frac = abs_t - int(abs_t)
-            s_full = s + s_frac
-            return f'{sign}{m:02d}:{s_full:05.2f}'
-        return f'{sign}{m:02d}:{s:02d}'
+        return (f'{sign}{h:d}:{m:02d}:{s:02d}' if h
+                else f'{sign}{m:02d}:{s:02d}')
 
     @staticmethod
     def format_num(n):
