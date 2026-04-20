@@ -1,0 +1,50 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: tqdm/tqdm
+- Local repo: /tmp/bugbash_feature-tqdm-subsecond_time_format-api_contract-912f7389_claude-sonnet-4.6_3rmtb6k8/repo  (read & edit files here)
+- Docker container: bugbash-1799a48c  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Time display in progress bar changed after updating to latest version
+
+Hi, I just updated tqdm to the latest version and noticed that the time formatting in my progress bars looks different now. Before, short durations showed cleanly like `00:05` or `00:10`, but now they're showing extra decimal places like `00:05.00` and `00:10.00`.
+
+I have a script that parses the progress bar output for logging purposes (we capture it and store it in our CI reports), and after upgrading, all my regex patterns for extracting elapsed time broke because the format changed. The pattern I was using expected `MM:SS` but now it's getting `MM:SS.ff` for anything under a minute.
+
+This is causing our automated build reports to show garbled timing data. The progress bars for longer-running tasks (several minutes+) seem fine, it's only the short ones that look different.
+
+I'm not sure if this is intentional or a side effect of some other change? Maybe a dependency update changed how Python formats numbers? I'm on Python 3.10 on Ubuntu 22.04.
+
+Would be great if there's a way to get the old format back, or at least a flag to control precision. The extra `.00` on integer-second durations is especially annoying since it adds no information.
+
+Thanks!
+
+## Setup (if needed)
+```bash
+docker exec bugbash-1799a48c bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-tqdm-subsecond_time_format-api_contract-912f7389_claude-sonnet-4.6_3rmtb6k8/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-1799a48c bash -c "cd /repo && python3 -m pytest tests/tests_tqdm.py::test_bar_format tests/tests_tqdm.py::test_custom_format tests/tests_tqdm.py::test_disabled_repr tests/tests_tqdm.py::test_disabled_reset tests/tests_tqdm.py::test_disabled_unpause tests/tests_tqdm.py::test_dynamic_min_iters tests/tests_tqdm.py::test_format_interval tests/tests_tqdm.py::test_format_meter tests/tests_tqdm.py::test_min_interval tests/tests_tqdm.py::test_repr tests/tests_tqdm.py::test_smoothed_dynamic_min_iters tests/tests_tqdm.py::test_smoothed_dynamic_min_iters_with_min_interval -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-tqdm-subsecond_time_format-api_contract-912f7389_claude-sonnet-4.6_3rmtb6k8/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-tqdm-subsecond_time_format-api_contract-912f7389_claude-sonnet-4.6_3rmtb6k8/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-1799a48c bash -c "cd /repo && python3 -m pytest tests/tests_tqdm.py::test_bar_format tests/tests_tqdm.py::test_custom_format tests/tests_tqdm.py::test_disabled_repr tests/tests_tqdm.py::test_disabled_reset tests/tests_tqdm.py::test_disabled_unpause tests/tests_tqdm.py::test_dynamic_min_iters tests/tests_tqdm.py::test_format_interval tests/tests_tqdm.py::test_format_meter tests/tests_tqdm.py::test_min_interval tests/tests_tqdm.py::test_repr tests/tests_tqdm.py::test_smoothed_dynamic_min_iters tests/tests_tqdm.py::test_smoothed_dynamic_min_iters_with_min_interval -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-tqdm-subsecond_time_format-api_contract-912f7389_claude-sonnet-4.6_3rmtb6k8/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
